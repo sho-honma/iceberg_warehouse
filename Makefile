@@ -2,6 +2,8 @@ TOPIC_NAME        := sample-topic
 PORT              := 9092
 CONSUMER_GROUP    := G1
 
+.PHONY: install
+.PHONY: run
 .PHONY: setup_topics
 .PHONY: check_offsets
 .PHONY: check_topics
@@ -13,6 +15,16 @@ CONSUMER_GROUP    := G1
 .PHONY: all
 .PHONY: pyspark
 
+install:
+	docker exec -it log_genelator bash -c "\
+	poetry install --no-root && \
+	poetry env activate \
+	"
+
+run:
+	docker exec -it log_genelator bash -c "\
+	poetry run python ./log_genelator.py\
+	"
 
 check_topics:
 	docker exec -it broker bash -c "\
