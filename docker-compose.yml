@@ -146,5 +146,65 @@ services:
       /usr/bin/mc anonymous set public minio/warehouse;
       tail -f /dev/null
       "
+  digdag_server:
+    container_name: digdag_server
+    build: ./docker/digdag/digdag_server
+    depends_on:
+      - digdag_postgres
+    volumes:
+      - ./docker/digdag/digdag_server:/opt/etc/digdag
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
+    ports:
+      - 8084:65432
+    networks:
+      iceberg_net:
+
+  digdag_client:
+    container_name: digdag_client
+    build: ./docker/digdag/digdag_client
+    volumes:
+      - .:/workspace
+    ports:
+      - 8085:65432
+    tty: true
+    depends_on:
+      - digdag_server
+    networks:
+      iceberg_net:
+    develop:
+      watch:
+        - action: sync
+          path: ./
+          target: /workspace
+
+  digdag_postgres:
+    image: postgres:14-alpine
+    container_name: digdag_postgres
+    ports:
+      - 8086:5432
+    volumes:
+      - db-store:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: digdag_db
+    networks:
+      iceberg_net:
+
+  dozzle_server:
+    container_name: dozzle_server
+    image: amir20/dozzle:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 8087:8080
+    depends_on:
+      - digdag_server
+    networks:
+      iceberg_net:
 networks:
   iceberg_net:
+
+volumes:
+  db-store:

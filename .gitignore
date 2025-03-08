@@ -1,3 +1,5 @@
 .venv
 metadata/converted_metadata/*
 metadata/raw_metadata/*
+.digdag
+digdag_postgres
