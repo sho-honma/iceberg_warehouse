@@ -8,6 +8,10 @@ CONSUMER_GROUP    := G1
 .PHONY: setup_producer
 .PHONY: setup_consumer
 .PHONY: setup_connecter
+.PHONY: download
+.PHONY: convert
+.PHONY: all
+.PHONY: pyspark
 
 
 check_topics:
@@ -55,3 +59,28 @@ setup_connecter:
 	    --data @/etc/kafka-connect/connect-s3-sink.json \
 	    http://localhost:8083/connectors \
 	'
+download:
+	docker exec -it mc bash -c "\
+	mc cp --recursive minio/warehouse/default/sample_table/metadata/ ./home/iceberg/warehouse/metadata \
+	"
+
+convert:
+	python ./src/convert.py
+
+all:
+	make download 
+	make convert
+
+pyspark:
+	docker exec -it spark-iceberg pyspark
+
+spark_connect:
+	docker exec -it spark-iceberg bash -c "\
+	spark-submit \
+	    --conf spark.ui.port=4040 \
+	    --conf spark.executor.memory=2g \
+	    --conf spark.driver.bindAddress=0.0.0.0 \
+	    --conf spark.sql.catalogImplementation=hive \
+	    --conf spark.sql.defaultCatalog=spark_catalog \
+	    --class org.apache.spark.sql.connect.SimpleSparkConnectService \
+	    local:///opt/spark/jars/spark-connect_2.12-3.5.1.jar"

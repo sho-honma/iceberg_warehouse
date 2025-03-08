@@ -1,0 +1,5 @@
+FROM tabulario/spark-iceberg
+
+RUN mkdir -p /opt/spark/jars && \
+    cd /opt/spark/jars && \
+    wget https://repo1.maven.org/maven2/org/apache/spark/spark-connect_2.12/3.5.1/spark-connect_2.12-3.5.1.jar

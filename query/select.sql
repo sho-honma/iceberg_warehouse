@@ -1,0 +1,1 @@
+spark.sql("select * from default.sample_table;").show(n=100, truncate=False)
